@@ -25,36 +25,37 @@ export type Project = {
 };
 
 // PLACEHOLDER projects: codenames until real work goes in.
-export const projects: Project[] = [
-  {
-    name: "Project Mango",
-    kind: "Marketplace",
-    platform: "iOS & Android",
-    blurb: "A placeholder for the first app we want to show off here.",
-    tone: "peach",
-  },
-  {
-    name: "Project Kiwi",
-    kind: "Booking",
-    platform: "Web app",
-    blurb: "A placeholder for a client build, with a line on what it changed.",
-    tone: "ink",
-  },
-  {
-    name: "Project Plum",
-    kind: "Community",
-    platform: "iOS",
-    blurb: "A placeholder for an app that started as somebody's pitched idea.",
-    tone: "leaf",
-  },
-  {
-    name: "Project Fig",
-    kind: "Internal tool",
-    platform: "Web & desktop",
-    blurb: "A placeholder for the unglamorous tool a team now can't work without.",
-    tone: "mandarin",
-  },
+// Each row is [codename, kind of app, platform]; replace with real projects.
+const placeholders: [string, string, string][] = [
+  ["Mango", "Marketplace", "iOS & Android"],
+  ["Kiwi", "Booking", "Web app"],
+  ["Plum", "Community", "iOS"],
+  ["Fig", "Internal tool", "Web & desktop"],
+  ["Lime", "Fitness", "iOS & Android"],
+  ["Peach", "Food ordering", "Web app"],
+  ["Cherry", "Events", "iOS"],
+  ["Melon", "Finance", "Web app"],
+  ["Guava", "Education", "iOS & Android"],
+  ["Papaya", "Travel", "iOS"],
+  ["Lychee", "Health", "Android"],
+  ["Apricot", "Logistics", "Web & desktop"],
+  ["Pomelo", "Music", "iOS & Android"],
+  ["Quince", "Real estate", "Web app"],
+  ["Yuzu", "Productivity", "Desktop"],
+  ["Nectarine", "Retail", "iOS & Android"],
+  ["Coconut", "Game", "iOS"],
+  ["Date", "Dashboard", "Web app"],
 ];
+
+const tones: Project["tone"][] = ["peach", "ink", "leaf", "mandarin"];
+
+export const projects: Project[] = placeholders.map(([name, kind, platform], i) => ({
+  name: `Project ${name}`,
+  kind,
+  platform,
+  blurb: `A placeholder for a ${kind.toLowerCase()} app, with a line on what it did.`,
+  tone: tones[i % tones.length],
+}));
 
 export const steps = [
   {

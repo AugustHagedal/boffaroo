@@ -1,6 +1,7 @@
 import ContactForm from "@/components/ContactForm";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
+import SmoothScroll from "@/components/SmoothScroll";
 import { ideaShare, marquee, projects, site, steps } from "@/lib/content";
 
 export default function Home() {
@@ -163,6 +164,7 @@ export default function Home() {
       </footer>
 
       <Reveal />
+      <SmoothScroll />
     </>
   );
 }

@@ -84,15 +84,10 @@ export default function ContactForm({
         ))}
       </div>
 
-      {/* Both notes share one cell, so the card is the same size in either mode. */}
-      <div className="notes">
-        <p className="note" data-on={kind === "project"} aria-hidden={kind !== "project"}>
-          Tell us what you need. We&rsquo;ll work out the rest.
-        </p>
-        <p className="note" data-on={kind === "idea"} aria-hidden={kind !== "idea"}>
-          If we build it, you keep {ideaShare} of what it becomes.
-        </p>
-      </div>
+      {/* Sits on the corner of the card, so showing it never changes the card's size. */}
+      <p className="sticker" data-on={kind === "idea"} aria-hidden={kind !== "idea"}>
+        If we build it, you keep <b>{ideaShare}</b>
+      </p>
 
       <label>
         <span>Your name <span className="req" aria-hidden="true">*</span></span>
