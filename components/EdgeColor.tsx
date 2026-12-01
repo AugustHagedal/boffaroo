@@ -49,7 +49,9 @@ export default function EdgeColor() {
         1 + Math.max(-MAX_LEAD_PX, Math.min(MAX_LEAD_PX, speed * LEAD_MS));
       if (!root.classList.contains("intro-done")) return; // the intro owns the colour until it ends
       if (override) return apply(override);
-      // Pulled past the top, nothing is under the edge: stay with the first zone.
+      // Where no zone is under the edge, stay with the first one (the hero):
+      // when pulled past the top, and across the thin dark ticker, which is
+      // left unmarked so the bar does not flash dark between orange and cream.
       let color = zones[0]?.dataset.edge ?? "#ff7f11";
       for (const zone of zones) {
         const box = zone.getBoundingClientRect();

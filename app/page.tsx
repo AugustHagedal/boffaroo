@@ -28,7 +28,7 @@ export default function Home() {
         </h1>
       </header>
 
-      <div className="marquee" aria-hidden="true" data-edge="#1b1410">
+      <div className="marquee" aria-hidden="true">
         <div className="track">
           {[0, 1].map((copy) => (
             <div className="run" key={copy}>
