@@ -15,7 +15,16 @@ html.seen { --d: 0s; }
 html.seen #intro { display: none; }
 
 * { box-sizing: border-box; margin: 0; }
-html { scroll-behavior: smooth; background: var(--mandarin); } /* shows when you pull past the top */
+html {
+  scroll-behavior: smooth;
+  background: var(--mandarin); /* shows when you pull past the top */
+  /* Everything is sized in rem, so on big monitors the whole page scales up
+     instead of sitting as a small column in the middle: 16px up to a 1440px
+     wide window, about 24px at 2560px. */
+  font-size: clamp(100%, 0.357rem + 0.714vw, 162.5%);
+  /* Windows shows a permanent scrollbar; give it the site's colours. */
+  scrollbar-color: var(--mandarin) var(--ink);
+}
 body {
   font-family: var(--font-body), system-ui, sans-serif;
   background: var(--cream);
@@ -29,7 +38,7 @@ a { color: inherit; text-decoration: none; }
 section[id] { scroll-margin-top: calc(6.5rem - var(--sec)); }
 .formcol { position: relative; }
 .anchor { position: absolute; top: 0; scroll-margin-top: 6.5rem; }
-.wrap { max-width: 1200px; margin: 0 auto; padding-inline: var(--pad); }
+.wrap { max-width: 75rem; margin: 0 auto; padding-inline: var(--pad); }
 
 h2 {
   font-family: var(--display);
@@ -280,7 +289,7 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
 .project .shot {
   position: relative;
   aspect-ratio: 4 / 3;
-  border-radius: 28px;
+  border-radius: 1.75rem;
   display: grid; place-items: center;
   overflow: hidden;
   transition: transform .45s var(--pop);
@@ -325,9 +334,9 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
 .cards { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
 .card {
   display: flex; flex-direction: column; gap: 1rem;
-  min-height: 320px;
+  min-height: 20rem;
   padding: clamp(1.5rem, 3vw, 2.5rem);
-  border-radius: 28px;
+  border-radius: 1.75rem;
   transition: transform .4s var(--pop);
 }
 .card:hover { transform: translateY(-6px) rotate(-1deg); }
@@ -371,7 +380,7 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
   padding: clamp(1.25rem, 3vw, 2rem);
   background: var(--cream);
   border: 2px solid var(--ink);
-  border-radius: 28px;
+  border-radius: 1.75rem;
   box-shadow: 8px 8px 0 var(--ink);
 }
 .toggle {
@@ -420,6 +429,13 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
   background: #fffbf4;
   resize: vertical;
 }
+/* The message box can be dragged taller, never shorter than it starts:
+   five lines of text plus its padding and border. */
+.form textarea {
+  line-height: 1.4;
+  height: calc(5 * 1.4em + 1.6em + 4px);
+  min-height: calc(5 * 1.4em + 1.6em + 4px);
+}
 .form input:focus-visible, .form textarea:focus-visible { outline: 3px solid var(--mandarin); outline-offset: 2px; border-radius: 14px; }
 .form ::placeholder { color: var(--ink); opacity: .5; }
 .form .req { color: var(--mandarin-deep); }
@@ -452,6 +468,7 @@ footer .row a { text-decoration: underline; text-underline-offset: 3px; }
 @media (min-width: 700px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 860px) { .split { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 1000px) { .steps { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 1900px) { .grid { grid-template-columns: repeat(4, 1fr); } }
 /* Phones: the nav collapses to one round menu button; the links open below it. */
 @media (max-width: 720px) {
   .nav { left: auto; right: 1rem; padding: 0; gap: 0; transform: translateY(-220%); }
