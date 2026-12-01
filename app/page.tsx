@@ -1,5 +1,6 @@
 import Bubbles from "@/components/Bubbles";
 import ContactForm from "@/components/ContactForm";
+import EdgeColor from "@/components/EdgeColor";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -17,7 +18,7 @@ export default function Home() {
 
       <Nav />
 
-      <header className="hero" id="top">
+      <header className="hero" id="top" data-edge="#ff7f11">
         <h1 className="wordmark" aria-label={site.name}>
           {site.name.split("").map((letter, i) => (
             <span key={i} aria-hidden="true" className={i === 1 ? "fruit" : undefined} style={{ "--i": i } as React.CSSProperties}>
@@ -27,7 +28,7 @@ export default function Home() {
         </h1>
       </header>
 
-      <div className="marquee" aria-hidden="true">
+      <div className="marquee" aria-hidden="true" data-edge="#1b1410">
         <div className="track">
           {[0, 1].map((copy) => (
             <div className="run" key={copy}>
@@ -39,7 +40,7 @@ export default function Home() {
         </div>
       </div>
 
-      <main>
+      <main data-edge="#fff4e2">
         <section className="statement wrap">
           <p data-reveal>
             We build apps people{" "}
@@ -102,7 +103,7 @@ export default function Home() {
           </ol>
         </section>
 
-        <section className="contact" id="contact">
+        <section className="contact" id="contact" data-edge="#ff7f11">
           <div className="wrap split">
             <div data-reveal>
               <h2>Say hi.</h2>
@@ -123,7 +124,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer>
+      <footer data-edge="#1b1410">
         <a className="big" href="#top" aria-label="Back to top">
           {site.name}
         </a>
@@ -137,6 +138,7 @@ export default function Home() {
 
       <Reveal />
       <SmoothScroll />
+      <EdgeColor />
     </>
   );
 }

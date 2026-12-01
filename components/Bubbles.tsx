@@ -24,6 +24,17 @@ type Drag = {
   moved: boolean;
 };
 
+// Each tone's background, for matching the browser bar while a project is open.
+const TONE_HEX: Record<Project["tone"], string> = {
+  peach: "#ffd2a6",
+  ink: "#1b1410",
+  leaf: "#2f7d3b",
+  mandarin: "#ff7f11",
+  cream: "#fffaf0",
+};
+const setEdge = (color: string | null) =>
+  window.dispatchEvent(new CustomEvent("edge:override", { detail: color }));
+
 const FEATURED_SCALE = 1.3; // headliners are a little bigger, nothing louder
 const css = (vars: Record<string, string | number>) =>
   vars as React.CSSProperties;
@@ -47,6 +58,7 @@ function Icon({ project }: { project: Project }) {
 export default function Bubbles({ projects }: { projects: Project[] }) {
   const field = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const paused = useRef(false);
   const dragged = useRef(false); // a drag just ended, so the click that follows is not a tap
@@ -290,6 +302,36 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
       setShown(true);
       closeButton.current?.focus();
     });
+    // The browser bar takes the project's colour while its circle covers the
+    // top of the screen. Read from the circle's real size each frame, so it
+    // is right both as the sheet grows and as it shrinks away.
+    const colour = TONE_HEX[projects[open.i].tone];
+    const reach = Math.hypot(
+      Math.max(open.x, window.innerWidth - open.x) * 0.8,
+      open.y,
+    );
+    let covering: boolean | null = null;
+    let watch = 0;
+    const track = () => {
+      const el = sheet.current;
+      if (el) {
+        const m = /circle\(([\d.]+)(px|vmax)/.exec(
+          getComputedStyle(el).clipPath,
+        );
+        const size = m ? parseFloat(m[1]) : 0;
+        const radius =
+          m?.[2] === "vmax"
+            ? (size * Math.max(window.innerWidth, window.innerHeight)) / 100
+            : size;
+        const now = radius >= reach;
+        if (now !== covering) {
+          covering = now;
+          setEdge(now ? colour : null);
+        }
+      }
+      watch = requestAnimationFrame(track);
+    };
+    watch = requestAnimationFrame(track);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
@@ -298,10 +340,12 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
     document.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(watch);
+      setEdge(null);
       root.style.overflow = "";
       document.removeEventListener("keydown", onKey);
     };
-  }, [open, close]);
+  }, [open, close, projects]);
 
   const current = open ? projects[open.i] : null;
 
@@ -397,6 +441,7 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
           </div>
           <div
             className={`sheet t-${current.tone}${shown ? " in" : ""}`}
+            ref={sheet}
             role="dialog"
             aria-modal="true"
             aria-label={current.name}

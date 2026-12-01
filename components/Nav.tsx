@@ -10,7 +10,6 @@ export default function Nav() {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    const root = document.documentElement;
     const update = () => {
       const y = window.scrollY;
       setOn(y > 40);
@@ -18,12 +17,9 @@ export default function Nav() {
         setOpen(false);
         // A clicked link keeps focus, which would hold the nav on screen.
         const active = document.activeElement;
-        if (active instanceof HTMLElement && ref.current?.contains(active)) active.blur();
+        if (active instanceof HTMLElement && ref.current?.contains(active))
+          active.blur();
       }
-      // The page background shows when you pull past an edge:
-      // orange above the hero, dark below the footer.
-      const nearBottom = y > (root.scrollHeight - window.innerHeight) / 2;
-      root.style.backgroundColor = nearBottom ? "var(--ink)" : "";
     };
     update();
     window.addEventListener("scroll", update, { passive: true });
