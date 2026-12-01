@@ -83,5 +83,5 @@ export const steps = [
   },
 ];
 
-// PLACEHOLDER: the share is not decided yet.
-export const ideaShare = "[PLACEHOLDER]%";
+// The share of an app that the person who pitched the idea keeps.
+export const ideaShare = "20%";
