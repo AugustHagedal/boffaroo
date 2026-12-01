@@ -36,6 +36,14 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
+/* See the note in app/page.tsx. It sits above everything, is always the same
+   colour as the section under it, and so is not visible as a line. */
+.edge-strip {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  height: 6px;
+  background-color: var(--edge, #fff4e2);
+  pointer-events: none;
+}
 main { background: var(--cream); } /* the page itself stays cream whatever the edge is doing */
 a { color: inherit; text-decoration: none; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 6px; }

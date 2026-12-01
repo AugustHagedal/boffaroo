@@ -9,6 +9,11 @@ import { ideaShare, marquee, projects, site, steps } from "@/lib/content";
 export default function Home() {
   return (
     <>
+      {/* A hairline pinned to the top of the screen in the current edge colour.
+          Newer iPhone Safari takes its bar colour from a full-width fixed
+          element at the top edge, in preference to the page background. */}
+      <div className="edge-strip" aria-hidden="true" />
+
       <div id="intro" aria-hidden="true">
         <div className="ball-shadow" />
         <div className="ball">
