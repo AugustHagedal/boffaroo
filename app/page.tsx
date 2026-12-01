@@ -40,7 +40,7 @@ export default function Home() {
       <main>
         <section className="statement wrap">
           <p data-reveal>
-            We&rsquo;re a developer house. We build apps people{" "}
+            We build apps people{" "}
             <em>actually want to open</em>, for anyone with a project and anyone
             with an idea worth building.
           </p>
