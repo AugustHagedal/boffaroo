@@ -14,7 +14,12 @@ export default function Nav() {
     const update = () => {
       const y = window.scrollY;
       setOn(y > 40);
-      if (y <= 40) setOpen(false);
+      if (y <= 40) {
+        setOpen(false);
+        // A clicked link keeps focus, which would hold the nav on screen.
+        const active = document.activeElement;
+        if (active instanceof HTMLElement && ref.current?.contains(active)) active.blur();
+      }
       // The page background shows when you pull past an edge:
       // orange above the hero, dark below the footer.
       const nearBottom = y > (root.scrollHeight - window.innerHeight) / 2;

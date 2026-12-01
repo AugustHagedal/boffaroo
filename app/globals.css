@@ -227,7 +227,7 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
   transform: translate(-50%, -220%);
   transition: transform .7s var(--pop);
 }
-.nav.on, .nav:focus-within { transform: translate(-50%, 0); }
+.nav.on, .nav:has(:focus-visible) { transform: translate(-50%, 0); }
 .nav .links { display: contents; }
 .burger { display: none; }
 .nav .logo { font-family: var(--display); font-weight: 900; letter-spacing: -.03em; margin-right: .5rem; }
@@ -619,7 +619,7 @@ footer .row a { text-decoration: underline; text-underline-offset: 3px; }
 /* Phones: the nav collapses to one round menu button; the links open below it. */
 @media (max-width: 720px) {
   .nav { left: auto; right: 1rem; padding: 0; gap: 0; transform: translateY(-220%); }
-  .nav.on, .nav:focus-within { transform: translateY(0); }
+  .nav.on, .nav:has(:focus-visible) { transform: translateY(0); }
   .nav .logo { display: none; }
   .burger {
     display: grid; place-content: center; gap: 6px;
