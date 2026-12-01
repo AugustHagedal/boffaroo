@@ -3,11 +3,30 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Project } from "@/lib/content";
 
-type Body = { x: number; y: number; vx: number; vy: number; r: number; phase: number };
+type Body = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  r: number;
+  phase: number;
+};
 type Open = { i: number; x: number; y: number };
+type Drag = {
+  i: number;
+  dx: number;
+  dy: number;
+  sx: number;
+  sy: number;
+  t: number;
+  vx: number;
+  vy: number;
+  moved: boolean;
+};
 
 const FEATURED_SCALE = 1.3; // headliners are a little bigger, nothing louder
-const css = (vars: Record<string, string | number>) => vars as React.CSSProperties;
+const css = (vars: Record<string, string | number>) =>
+  vars as React.CSSProperties;
 
 function Icon({ project }: { project: Project }) {
   if (project.icon) {
@@ -30,19 +49,20 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
   const closeButton = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const paused = useRef(false);
+  const dragged = useRef(false); // a drag just ended, so the click that follows is not a tap
   const [view, setView] = useState<"bubbles" | "list">("bubbles");
   const [open, setOpen] = useState<Open | null>(null);
   const [shown, setShown] = useState(false);
 
   // Physics: a soft pull to the middle, a slow wander, and bubbles that
-  // shoulder each other (and step aside for the cursor). Phones get a
-  // still, tidy cluster instead.
+  // shoulder each other and step aside for the cursor. Any bubble can be
+  // grabbed, dragged through the others and flung, by mouse or by finger.
   useEffect(() => {
     const el = field.current;
     if (!el || view !== "bubbles") return;
     const nodes = Array.from(el.querySelectorAll<HTMLElement>(".bubble"));
-    const wide = window.matchMedia("(min-width: 721px)");
     const pointer = { x: -9999, y: -9999 };
+    let drag: Drag | null = null;
     let bodies: Body[] = [];
     let W = 0;
     let H = 0;
@@ -50,9 +70,17 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
     let visible = false;
 
     const step = (t: number) => {
+      const held = drag ? bodies[drag.i] : null;
+      // The pull is weaker along the field's longer side, so the cluster
+      // takes the field's shape: wide on a monitor, tall on a phone.
+      const aspect = W / H;
+      const kx = 0.0005 / (aspect * aspect);
+      const ky = 0.0005 * aspect;
       for (const b of bodies) {
-        b.vx += (W / 2 - b.x) * 0.00016 + Math.cos(t * 0.0006 + b.phase) * 0.018;
-        b.vy += (H / 2 - b.y) * 0.0016 + Math.sin(t * 0.0005 + b.phase * 1.3) * 0.018;
+        if (b === held) continue; // the held bubble goes where the finger goes
+        b.vx += (W / 2 - b.x) * kx + Math.cos(t * 0.0006 + b.phase) * 0.018;
+        b.vy +=
+          (H / 2 - b.y) * ky + Math.sin(t * 0.0005 + b.phase * 1.3) * 0.018;
         const dx = b.x - pointer.x;
         const dy = b.y - pointer.y;
         const d = Math.hypot(dx, dy);
@@ -83,10 +111,13 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
             const push = (min - d) / 2;
             const nx = dx / d;
             const ny = dy / d;
-            a.x -= nx * push;
-            a.y -= ny * push;
-            b.x += nx * push;
-            b.y += ny * push;
+            // A held bubble does not give way; the other one takes the whole shove.
+            const wa = a === held ? 0 : b === held ? 2 : 1;
+            const wb = 2 - wa;
+            a.x -= nx * push * wa;
+            a.y -= ny * push * wa;
+            b.x += nx * push * wb;
+            b.y += ny * push * wb;
           }
         }
       }
@@ -98,23 +129,21 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
 
     const draw = () => {
       bodies.forEach((b, i) => {
-        nodes[i].style.transform = `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0)`;
+        nodes[i].style.transform =
+          `translate3d(${b.x - b.r}px, ${b.y - b.r}px, 0)`;
       });
     };
 
     const layout = () => {
-      if (!wide.matches) {
-        el.classList.remove("floating");
-        nodes.forEach((n) => n.removeAttribute("style"));
-        bodies = [];
-        return;
-      }
       el.classList.add("floating");
       W = el.clientWidth;
       H = el.clientHeight;
       const scale = projects.map((p) => (p.featured ? FEATURED_SCALE : 1));
       const total = scale.reduce((sum, k) => sum + k * k, 0);
-      const base = Math.min(H * 0.19, Math.sqrt((0.5 * W * H) / (Math.PI * total)));
+      const base = Math.min(
+        H * 0.19,
+        Math.sqrt((0.5 * W * H) / (Math.PI * total)),
+      );
       bodies = nodes.map((_, i) => ({
         x: bodies[i]?.x ?? W / 2 + (Math.random() - 0.5) * W * 0.9,
         y: bodies[i]?.y ?? H / 2 + (Math.random() - 0.5) * H * 0.6,
@@ -139,13 +168,75 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
       frame = requestAnimationFrame(tick);
     };
 
-    const onMove = (e: PointerEvent) => {
+    const local = (e: PointerEvent) => {
       const box = el.getBoundingClientRect();
-      pointer.x = e.clientX - box.left;
-      pointer.y = e.clientY - box.top;
+      return { x: e.clientX - box.left, y: e.clientY - box.top };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (drag || e.pointerType !== "mouse") return;
+      const p = local(e);
+      pointer.x = p.x;
+      pointer.y = p.y;
     };
     const onLeave = () => {
       pointer.x = pointer.y = -9999;
+    };
+
+    const onDrag = (e: PointerEvent) => {
+      if (!drag) return;
+      const b = bodies[drag.i];
+      const p = local(e);
+      const x = p.x + drag.dx;
+      const y = p.y + drag.dy;
+      const dt = Math.max(1, e.timeStamp - drag.t);
+      drag.vx = ((x - b.x) / dt) * 16;
+      drag.vy = ((y - b.y) / dt) * 16;
+      drag.t = e.timeStamp;
+      b.x = x;
+      b.y = y;
+      b.vx = b.vy = 0;
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 8)
+        drag.moved = true;
+    };
+    const onUp = () => {
+      if (!drag) return;
+      const b = bodies[drag.i];
+      const cap = (v: number) => Math.max(-32, Math.min(32, v));
+      b.vx = cap(drag.vx); // let go and it keeps flying
+      b.vy = cap(drag.vy);
+      if (drag.moved) {
+        dragged.current = true;
+        window.setTimeout(() => (dragged.current = false), 350);
+      }
+      nodes[drag.i].classList.remove("held");
+      drag = null;
+      window.removeEventListener("pointermove", onDrag);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+    };
+    const onDown = (e: PointerEvent) => {
+      const node = (e.target as Element).closest<HTMLElement>(".bubble");
+      const i = node ? nodes.indexOf(node) : -1;
+      if (i < 0 || !bodies[i] || (e.pointerType === "mouse" && e.button !== 0))
+        return;
+      const p = local(e);
+      dragged.current = false;
+      drag = {
+        i,
+        dx: bodies[i].x - p.x,
+        dy: bodies[i].y - p.y,
+        sx: e.clientX,
+        sy: e.clientY,
+        t: e.timeStamp,
+        vx: 0,
+        vy: 0,
+        moved: false,
+      };
+      pointer.x = pointer.y = -9999;
+      nodes[i].classList.add("held");
+      window.addEventListener("pointermove", onDrag);
+      window.addEventListener("pointerup", onUp);
+      window.addEventListener("pointercancel", onUp);
     };
 
     const seen = new IntersectionObserver(
@@ -160,7 +251,7 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
     layout();
     seen.observe(el);
     resized.observe(el);
-    wide.addEventListener("change", layout);
+    el.addEventListener("pointerdown", onDown);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
     frame = requestAnimationFrame(tick);
@@ -168,13 +259,15 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
       cancelAnimationFrame(frame);
       seen.disconnect();
       resized.disconnect();
-      wide.removeEventListener("change", layout);
+      onUp();
+      el.removeEventListener("pointerdown", onDown);
       el.removeEventListener("pointermove", onMove);
       el.removeEventListener("pointerleave", onLeave);
     };
   }, [projects, view]);
 
   const openProject = (i: number, e: React.MouseEvent<HTMLElement>) => {
+    if (dragged.current) return; // that was a drag, not a tap
     const box = e.currentTarget.getBoundingClientRect();
     lastFocus.current = e.currentTarget;
     setOpen({ i, x: box.left + box.width / 2, y: box.top + box.height / 2 });
@@ -224,34 +317,54 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
           role="group"
           aria-label="How to show the projects"
         >
-          <button type="button" aria-pressed={view === "bubbles"} onClick={() => setView("bubbles")}>
+          <button
+            type="button"
+            aria-pressed={view === "bubbles"}
+            onClick={() => setView("bubbles")}
+          >
             Bubbles
           </button>
-          <button type="button" aria-pressed={view === "list"} onClick={() => setView("list")}>
+          <button
+            type="button"
+            aria-pressed={view === "list"}
+            onClick={() => setView("list")}
+          >
             List
           </button>
         </div>
       </div>
 
       {view === "bubbles" ? (
-        <div className="field" ref={field}>
-          {projects.map((p, i) => (
-            <div
-              className={`bubble t-${p.tone}${p.featured ? " featured" : ""}`}
-              key={p.name}
-              style={css({ "--i": i })}
-            >
-              <button type="button" aria-label={`${p.name}, ${p.kind}`} onClick={(e) => openProject(i, e)}>
-                <Icon project={p} />
-                <span className="name">{p.name}</span>
-              </button>
-            </div>
-          ))}
-        </div>
+        <>
+          <div className="field" ref={field}>
+            {projects.map((p, i) => (
+              <div
+                className={`bubble t-${p.tone}${p.featured ? " featured" : ""}`}
+                key={p.name}
+                style={css({ "--i": i })}
+              >
+                <button
+                  type="button"
+                  aria-label={`${p.name}, ${p.kind}`}
+                  onClick={(e) => openProject(i, e)}
+                >
+                  <Icon project={p} />
+                  <span className="name">{p.name}</span>
+                </button>
+              </div>
+            ))}
+          </div>
+          <p className="field-hint">Drag them, fling them, or tap one open.</p>
+        </>
       ) : (
         <div className="rows">
           {projects.map((p, i) => (
-            <button className={`prow t-${p.tone}`} type="button" key={p.name} onClick={(e) => openProject(i, e)}>
+            <button
+              className={`prow t-${p.tone}`}
+              type="button"
+              key={p.name}
+              onClick={(e) => openProject(i, e)}
+            >
               <span className="dot-icon">
                 <Icon project={p} />
               </span>
@@ -268,9 +381,19 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
 
       {open && current && (
         <>
-          <div className="burst" aria-hidden="true" style={css({ "--x": `${open.x}px`, "--y": `${open.y}px` })}>
+          <div
+            className="burst"
+            aria-hidden="true"
+            style={css({ "--x": `${open.x}px`, "--y": `${open.y}px` })}
+          >
             {Array.from({ length: 14 }, (_, k) => (
-              <i key={k} style={css({ "--a": `${k * (360 / 14)}deg`, "--d": `${6 + (k % 3) * 2.5}rem` })} />
+              <i
+                key={k}
+                style={css({
+                  "--a": `${k * (360 / 14)}deg`,
+                  "--d": `${6 + (k % 3) * 2.5}rem`,
+                })}
+              />
             ))}
           </div>
           <div
@@ -280,7 +403,13 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
             aria-label={current.name}
             style={css({ "--x": `${open.x}px`, "--y": `${open.y}px` })}
           >
-            <button className="close" type="button" ref={closeButton} onClick={close} aria-label="Close project">
+            <button
+              className="close"
+              type="button"
+              ref={closeButton}
+              onClick={close}
+              aria-label="Close project"
+            >
               ×
             </button>
             <div className="sheet-body">
