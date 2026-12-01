@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { Resend } from "resend";
+import { site } from "@/lib/content";
 
 type Submission = {
   kind: "project" | "idea";
@@ -21,16 +23,42 @@ function parse(body: unknown): Submission | null {
   return clean;
 }
 
-// TODO: no email provider is connected yet, so nothing is delivered.
-// In development the submission is logged so the form can be tried out.
-// In production this reports failure, so the form never tells a visitor
-// "got it" for a message that went nowhere.
+const LABEL = { project: "Project", idea: "Idea" } as const;
+
+// Sends the submission to the team inbox through Resend, from a noreply
+// address on our own domain. Reply-To is the visitor, so answering the
+// email answers them. RESEND_API_KEY and RESEND_EMAIL_DOMAIN are set by the
+// Vercel integration.
 async function deliver(submission: Submission): Promise<boolean> {
-  if (process.env.NODE_ENV !== "production") {
-    console.log("[contact] submission (not delivered anywhere):", submission);
-    return true;
+  const key = process.env.RESEND_API_KEY;
+  if (!key) {
+    // No key (a checkout without `vercel env pull`): log locally so the form
+    // can be tried, but never claim success in production.
+    if (process.env.NODE_ENV !== "production") {
+      console.log("[contact] no RESEND_API_KEY, not delivered:", submission);
+      return true;
+    }
+    console.error("[contact] RESEND_API_KEY is missing");
+    return false;
   }
-  return false;
+
+  const domain = process.env.RESEND_EMAIL_DOMAIN ?? "boffaroo.com";
+  const { error } = await new Resend(key).emails.send({
+    from: `${site.name} website <noreply@${domain}>`,
+    to: [site.email],
+    replyTo: submission.email,
+    subject: `${LABEL[submission.kind]} from ${submission.name}`,
+    text: [
+      `${LABEL[submission.kind]} submitted on ${domain}`,
+      "",
+      `Name:  ${submission.name}`,
+      `Email: ${submission.email}`,
+      "",
+      submission.message,
+    ].join("\n"),
+  });
+  if (error) console.error("[contact] Resend refused the email:", error);
+  return !error;
 }
 
 export async function POST(request: Request) {
@@ -50,6 +78,6 @@ export async function POST(request: Request) {
   if (!submission) return NextResponse.json({ error: "invalid" }, { status: 400 });
 
   const delivered = await deliver(submission);
-  if (!delivered) return NextResponse.json({ error: "not_configured" }, { status: 503 });
+  if (!delivered) return NextResponse.json({ error: "not_delivered" }, { status: 502 });
   return NextResponse.json({ ok: true });
 }
