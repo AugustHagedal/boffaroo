@@ -21,7 +21,11 @@ export type Project = {
   kind: string;
   platform: string;
   blurb: string;
-  tone: "peach" | "ink" | "leaf" | "mandarin";
+  tone: "peach" | "ink" | "leaf" | "mandarin" | "cream";
+  /** Path to the app icon, e.g. "/icons/mango.png". Until set, the first letter stands in. */
+  icon?: string;
+  /** Headline projects get a slightly bigger bubble. */
+  featured?: boolean;
 };
 
 // PLACEHOLDER projects: codenames until real work goes in.
@@ -47,7 +51,9 @@ const placeholders: [string, string, string][] = [
   ["Date", "Dashboard", "Web app"],
 ];
 
-const tones: Project["tone"][] = ["peach", "ink", "leaf", "mandarin"];
+const tones: Project["tone"][] = ["peach", "ink", "leaf", "mandarin", "cream"];
+// PLACEHOLDER: which projects are the headliners.
+const headliners = ["Mango", "Plum", "Peach", "Guava", "Yuzu"];
 
 export const projects: Project[] = placeholders.map(([name, kind, platform], i) => ({
   name: `Project ${name}`,
@@ -55,6 +61,7 @@ export const projects: Project[] = placeholders.map(([name, kind, platform], i) 
   platform,
   blurb: `A placeholder for a ${kind.toLowerCase()} app, with a line on what it did.`,
   tone: tones[i % tones.length],
+  featured: headliners.includes(name),
 }));
 
 export const steps = [

@@ -23,6 +23,7 @@ html {
   font-size: clamp(100%, 0.357rem + 0.714vw, 162.5%);
   /* Windows shows a permanent scrollbar; give it the site's colours. */
   scrollbar-color: var(--mandarin) var(--ink);
+  scrollbar-gutter: stable; /* no sideways jump when a project locks the page */
 }
 body {
   font-family: var(--font-body), system-ui, sans-serif;
@@ -282,32 +283,166 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
 }
 .statement em { font-style: normal; color: var(--mandarin-deep); }
 
-/* ---------- work ---------- */
+/* ---------- work: a field of bubbles ---------- */
 .work, .ways, .how { padding-block: var(--sec); }
-.grid { display: grid; grid-template-columns: 1fr; gap: clamp(1.25rem, 3vw, 2.25rem); }
-.project .shot {
+.work-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+.work-head h2 { margin-bottom: 0; }
+.toggle.view { width: 12rem; }
+
+/* Colour sets shared by a bubble, its list row and its opened sheet. */
+.t-peach    { --bg: var(--peach);    --fg: var(--ink);   --tile: var(--ink);      --glyph: var(--peach); }
+.t-ink      { --bg: var(--ink);      --fg: var(--cream); --tile: var(--cream);    --glyph: var(--ink); }
+.t-leaf     { --bg: var(--leaf);     --fg: var(--cream); --tile: var(--cream);    --glyph: var(--leaf); }
+.t-mandarin { --bg: var(--mandarin); --fg: var(--ink);   --tile: var(--ink);      --glyph: var(--mandarin); }
+.t-cream    { --bg: #fffaf0;         --fg: var(--ink);   --tile: var(--mandarin); --glyph: var(--cream); }
+
+/* Phones and no-JS: a still, tidy cluster. Wider screens add .floating and the bubbles drift. */
+.field { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.field.floating { display: block; height: clamp(26rem, 72svh, 46rem); }
+.bubble { width: 4.7rem; height: 4.7rem; font-size: 1rem; }
+.bubble.featured { width: 6.1rem; height: 6.1rem; font-size: 1.3rem; }
+.field.floating .bubble { position: absolute; left: 0; top: 0; will-change: transform; }
+.bubble:hover, .bubble:focus-within { z-index: 2; }
+.bubble button {
   position: relative;
-  aspect-ratio: 4 / 3;
-  border-radius: 1.75rem;
-  display: grid; place-items: center;
-  overflow: hidden;
-  transition: transform .45s var(--pop);
+  width: 100%; height: 100%;
+  display: grid; place-content: center; justify-items: center; gap: .3em;
+  border: 0; border-radius: 50%;
+  background: var(--bg); color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+  transition: scale .45s var(--pop);
 }
-.project:hover .shot { transform: scale(.97) rotate(-1deg); }
-.project:nth-child(even):hover .shot { transform: scale(.97) rotate(1deg); }
-.project.peach .shot    { background: var(--peach);    --device: var(--ink);   --screen: var(--cream); --accent: var(--mandarin); }
-.project.ink .shot      { background: var(--ink);      --device: var(--cream); --screen: var(--ink);   --accent: var(--mandarin); }
-.project.leaf .shot     { background: var(--leaf);     --device: var(--cream); --screen: var(--leaf);  --accent: var(--peach); }
-.project.mandarin .shot { background: var(--mandarin); --device: var(--ink);   --screen: var(--cream); --accent: var(--mandarin); }
+.bubble.t-cream button { box-shadow: inset 0 0 0 2px var(--ink); }
+.bubble button::before { /* the same little highlight the mandarin has */
+  content: ""; position: absolute;
+  left: 20%; top: 14%;
+  width: 20%; height: 12%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .4);
+  transform: rotate(-30deg);
+}
+html.js .field:not(.live) .bubble button { scale: 0; }
+.field.live .bubble button { animation: bubble-in .7s var(--pop) backwards; animation-delay: calc(var(--i) * 40ms); }
+@keyframes bubble-in { from { scale: 0; } to { scale: 1; } }
+.bubble button:hover, .bubble button:focus-visible { scale: 1.1; }
+.bubble button:active { scale: .94; }
+.tile {
+  display: grid; place-items: center;
+  width: 2.1em; height: 2.1em;
+  border-radius: .55em;
+  background: var(--tile); color: var(--glyph);
+  font-family: var(--display); font-weight: 900; line-height: 1;
+  object-fit: cover;
+}
+/* Headliners carry their name; the rest show it as a label on hover. */
+.bubble .name { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
+.bubble.featured .name { font-size: .42em; line-height: 1.1; max-width: 9em; text-wrap: balance; }
+.bubble:not(.featured) .name {
+  position: absolute; top: calc(100% + .35rem); left: 50%;
+  padding: .3em .75em;
+  border-radius: 999px;
+  background: var(--ink); color: var(--cream);
+  font-size: .8rem; white-space: nowrap;
+  pointer-events: none;
+  translate: -50% 0; scale: .5; opacity: 0;
+  transform-origin: 50% 0;
+  transition: scale .35s var(--pop), opacity .15s;
+}
+.bubble:not(.featured) button:hover .name, .bubble:not(.featured) button:focus-visible .name { scale: 1; opacity: 1; }
+
+/* The same projects as a plain list, for people who want to scan. */
+.rows { display: grid; grid-template-columns: 1fr; gap: .6rem; }
+.prow {
+  display: flex; align-items: center; gap: 1rem;
+  padding: .7rem 1rem;
+  border: 2px solid var(--ink); border-radius: 1.2rem;
+  background: none; color: var(--ink);
+  font: inherit; text-align: left;
+  cursor: pointer;
+  transition: transform .35s var(--pop), background .2s;
+}
+.prow:hover { transform: translateY(-3px) rotate(-.6deg); background: var(--peach); }
+.prow .dot-icon { flex: none; display: grid; place-items: center; width: 3.2rem; height: 3.2rem; border-radius: 50%; background: var(--bg); font-size: .68rem; }
+.prow.t-cream .dot-icon { box-shadow: inset 0 0 0 2px var(--ink); }
+.prow-text { display: flex; flex-direction: column; gap: .1rem; }
+.prow-text strong { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
+.prow-text span { font-size: .9rem; font-weight: 600; opacity: .65; }
+
+/* Opening a project: a burst of dots, then its colour swallows the screen. */
+.burst { position: fixed; left: var(--x); top: var(--y); z-index: 61; pointer-events: none; }
+.burst::before { /* a ring that snaps outward, like the bubble popping */
+  content: ""; position: absolute; left: -2rem; top: -2rem;
+  width: 4rem; height: 4rem;
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  animation: ring .6s cubic-bezier(.15, .8, .3, 1) both;
+}
+@keyframes ring { from { scale: .6; opacity: 1; } to { scale: 4.5; opacity: 0; border-width: 1px; } }
+.burst i {
+  position: absolute; left: -.75rem; top: -.75rem;
+  width: 1.5rem; height: 1.5rem;
+  border-radius: 50%;
+  background: var(--cream); border: 2px solid var(--ink);
+  animation: fling .9s cubic-bezier(.15, .8, .3, 1) both;
+}
+.burst i:nth-child(3n) { background: var(--mandarin); }
+.burst i:nth-child(3n + 1) { background: var(--ink); scale: .6; }
+@keyframes fling {
+  from { transform: rotate(var(--a)) translateX(0) scale(1); opacity: 1; }
+  70%  { opacity: 1; }
+  to   { transform: rotate(var(--a)) translateX(var(--d)) scale(.45); opacity: 0; }
+}
+.sheet {
+  position: fixed; inset: 0; z-index: 60;
+  display: grid; place-items: center;
+  padding: clamp(4.5rem, 8vw, 6rem) var(--pad) var(--pad);
+  overflow: auto;
+  background: var(--bg); color: var(--fg);
+  clip-path: circle(0 at var(--x) var(--y));
+  transition: clip-path .6s cubic-bezier(.7, 0, .3, 1);
+}
+/* The swell waits a beat so the burst is seen first. */
+.sheet.in { clip-path: circle(150vmax at var(--x) var(--y)); transition-delay: .14s; }
+.sheet .close {
+  position: absolute; top: 1.25rem; right: 1.25rem;
+  width: 3rem; height: 3rem;
+  display: grid; place-items: center;
+  border: 2px solid var(--fg); border-radius: 50%;
+  background: none; color: var(--fg);
+  font: inherit; font-size: 1.8rem; line-height: 1;
+  cursor: pointer;
+  transition: transform .35s var(--pop), background .2s, color .2s;
+}
+.sheet .close:hover { transform: rotate(90deg) scale(1.08); background: var(--fg); color: var(--bg); }
+.sheet .close:focus-visible, .sheet :focus-visible { outline-color: var(--fg); }
+.sheet-body { width: 100%; max-width: 68rem; display: grid; grid-template-columns: 1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; }
+.sheet-text { display: flex; flex-direction: column; align-items: flex-start; gap: 1rem; }
+.sheet-text .tile { font-size: 2.2rem; }
+.sheet-text h3 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 900; }
+.sheet-text .kind { font-weight: 600; opacity: .7; }
+.sheet-text p { font-size: 1.15rem; line-height: 1.5; max-width: 40ch; }
 .chip {
-  position: absolute; top: 1rem; left: 1rem;
   padding: .3em .8em;
   border-radius: 999px;
   background: var(--cream); color: var(--ink);
   border: 2px solid var(--ink);
   font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
 }
-.phone { /* a stand-in for a real screenshot */
+.sheet.in .sheet-text > *, .sheet.in .mock { animation: rise .6s var(--pop) backwards; animation-delay: .3s; }
+.sheet.in .sheet-text > :nth-child(2) { animation-delay: .36s; }
+.sheet.in .sheet-text > :nth-child(n + 3) { animation-delay: .42s; }
+.sheet.in .mock { animation-delay: .4s; }
+@keyframes rise { from { opacity: 0; translate: 0 1.5rem; scale: .94; } }
+.mock { /* a stand-in for real screenshots */
+  display: grid; place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 1.75rem;
+  background: color-mix(in srgb, var(--fg) 12%, transparent);
+  overflow: hidden;
+  --device: var(--fg); --screen: var(--bg); --accent: var(--tile);
+}
+.phone {
   width: 30%; aspect-ratio: 9 / 18;
   margin-top: 22%;
   padding: 9% 3.5% 0;
@@ -316,18 +451,11 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
   background: var(--screen);
   display: flex; flex-direction: column; gap: 5%;
   transform: rotate(-7deg);
-  transition: transform .55s var(--pop);
 }
-.project:nth-child(even) .phone { transform: rotate(7deg); }
-.project:hover .phone, .project:nth-child(even):hover .phone { transform: rotate(0) translateY(-9%); }
 .phone i { display: block; height: 5%; border-radius: 99px; background: var(--device); opacity: .28; }
 .phone i:first-child { width: 55%; height: 8%; opacity: 1; }
 .phone i:nth-child(3) { width: 75%; }
 .phone b { display: block; flex: 0 0 34%; margin-top: 6%; border-radius: 14%; background: var(--accent); }
-.project .meta { display: flex; flex-direction: column; gap: .3rem; margin-top: 1.1rem; }
-.project h3 { font-size: 1.35rem; }
-.project .meta span { font-size: .9rem; font-weight: 600; opacity: .65; }
-.project p { margin-top: .4rem; line-height: 1.5; max-width: 44ch; }
 
 /* ---------- two ways in ---------- */
 .cards { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
@@ -471,12 +599,12 @@ footer .row a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Column counts step up with the screen, so no row is left with an orphan. */
 @media (min-width: 560px) { .steps { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 700px) { .cards { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 860px) { .split { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 859px) { .formcol { margin-top: 1.5rem; } } /* room for the sticker when stacked */
 @media (min-width: 1000px) { .steps { grid-template-columns: repeat(4, 1fr); } }
-@media (min-width: 1900px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 860px) { .rows { grid-template-columns: repeat(2, 1fr); } .sheet-body { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1900px) { .rows { grid-template-columns: repeat(3, 1fr); } }
 /* Phones: the nav collapses to one round menu button; the links open below it. */
 @media (max-width: 720px) {
   .nav { left: auto; right: 1rem; padding: 0; gap: 0; transform: translateY(-220%); }

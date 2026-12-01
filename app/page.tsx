@@ -1,3 +1,4 @@
+import Bubbles from "@/components/Bubbles";
 import ContactForm from "@/components/ContactForm";
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
@@ -48,36 +49,7 @@ export default function Home() {
         </section>
 
         <section className="work wrap" id="work">
-          <h2 data-reveal>
-            Things we&rsquo;ve <em>made.</em>
-          </h2>
-          <div className="grid">
-            {projects.map((p, i) => (
-              <article
-                className={`project ${p.tone}`}
-                key={p.name}
-                data-reveal
-                style={{ "--rd": `${(i % 2) * 90}ms` } as React.CSSProperties}
-              >
-                <div className="shot">
-                  <span className="chip">Placeholder</span>
-                  <div className="phone">
-                    <i />
-                    <i />
-                    <i />
-                    <b />
-                  </div>
-                </div>
-                <div className="meta">
-                  <h3>{p.name}</h3>
-                  <span>
-                    {p.kind} · {p.platform}
-                  </span>
-                </div>
-                <p>{p.blurb}</p>
-              </article>
-            ))}
-          </div>
+          <Bubbles projects={projects} />
         </section>
 
         <section className="ways wrap" id="ways">
