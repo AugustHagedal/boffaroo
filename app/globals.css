@@ -11,12 +11,15 @@
   --sec: clamp(3rem, 8vw, 6rem); /* vertical padding of a section */
   --display: var(--font-display), system-ui, sans-serif;
 }
+html.intro-done { background: var(--mandarin); }
 html.seen { --d: 0s; }
 html.seen #intro { display: none; }
 
 * { box-sizing: border-box; margin: 0; }
 html {
-  background: var(--mandarin); /* shows when you pull past the top */
+  /* The page edge (what shows when you pull past the top, and around the
+     browser bar on phones) is cream while the intro plays, then orange. */
+  background: var(--cream);
   /* Everything is sized in rem, so on big monitors the whole page scales up
      instead of sitting as a small column in the middle: 16px up to a 1440px
      wide window, about 24px at 2560px. */
