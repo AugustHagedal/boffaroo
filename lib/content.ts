@@ -3,10 +3,9 @@
 
 export const site = {
   name: "boffaroo",
-  // The address shown on the site.
-  email: "mb@boffaroo.com",
-  // Everyone who receives contact form submissions.
-  inbox: ["mb@boffaroo.com", "ah@boffaroo.com"],
+  // Shown on the site, and where contact form submissions are sent.
+  // It is a Google group that delivers to everyone on the team.
+  email: "contact@boffaroo.com",
   description:
     "boffaroo is a developer house. Bring us a project, or pitch an app idea and own a slice of what we build.",
 };

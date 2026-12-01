@@ -45,7 +45,7 @@ async function deliver(submission: Submission): Promise<boolean> {
   const domain = process.env.RESEND_EMAIL_DOMAIN ?? "boffaroo.com";
   const { error } = await new Resend(key).emails.send({
     from: `${site.name} website <noreply@${domain}>`,
-    to: site.inbox,
+    to: [site.email],
     replyTo: submission.email,
     subject: `${LABEL[submission.kind]} from ${submission.name}`,
     text: [
