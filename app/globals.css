@@ -406,17 +406,24 @@ html.js .field:not(.live) .bubble button { scale: 0; }
 }
 .sheet {
   position: fixed; inset: 0; z-index: 60;
+  color: var(--fg);
+  /* No background here: the colour is on .sheet-scroll inside. The script
+     gives this layer a background only while it covers the top of the
+     screen, because browsers may tint their bar from a fixed layer. */
+  clip-path: circle(0 at var(--x) var(--y));
+  transition: clip-path .6s cubic-bezier(.7, 0, .3, 1);
+}
+.sheet-scroll {
+  position: absolute; inset: 0;
   display: grid; place-items: center;
   padding: clamp(4.5rem, 8vw, 6rem) var(--pad) var(--pad);
   overflow: auto;
-  background: var(--bg); color: var(--fg);
-  clip-path: circle(0 at var(--x) var(--y));
-  transition: clip-path .6s cubic-bezier(.7, 0, .3, 1);
+  background: var(--bg);
 }
 /* The swell waits a beat so the burst is seen first. */
 .sheet.in { clip-path: circle(150vmax at var(--x) var(--y)); transition-delay: .14s; }
 .sheet .close {
-  position: absolute; top: 1.25rem; right: 1.25rem;
+  position: absolute; top: 1.25rem; right: 1.25rem; z-index: 1;
   width: 3rem; height: 3rem;
   display: grid; place-items: center;
   border: 2px solid var(--fg); border-radius: 50%;

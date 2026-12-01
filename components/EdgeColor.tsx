@@ -14,31 +14,54 @@ import { useEffect } from "react";
 export default function EdgeColor() {
   useEffect(() => {
     const root = document.documentElement;
-    const zones = Array.from(document.querySelectorAll<HTMLElement>("[data-edge]"));
+    const zones = Array.from(
+      document.querySelectorAll<HTMLElement>("[data-edge]"),
+    );
     let override: string | null = null;
     let frame = 0;
+    let settle = 0;
+    let lastY = window.scrollY;
+    let lastT = performance.now();
+    // Phones fade their bar to a new colour instead of snapping, so the
+    // change is started this many milliseconds before a section's edge
+    // reaches the top, judged from the current scroll speed.
+    const LEAD_MS = 80;
+    const MAX_LEAD_PX = 48;
 
     const apply = (color: string) => {
-      if (root.style.getPropertyValue("--edge") !== color) root.style.setProperty("--edge", color);
+      if (root.style.getPropertyValue("--edge") !== color)
+        root.style.setProperty("--edge", color);
       document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
-        if (meta.getAttribute("content") !== color) meta.setAttribute("content", color);
+        if (meta.getAttribute("content") !== color)
+          meta.setAttribute("content", color);
       });
     };
 
-    const update = () => {
+    const update = (atRest = false) => {
       frame = 0;
+      const now = performance.now();
+      const speed = atRest
+        ? 0
+        : (window.scrollY - lastY) / Math.max(1, now - lastT); // px per ms, down is positive
+      lastY = window.scrollY;
+      lastT = now;
+      const probe =
+        1 + Math.max(-MAX_LEAD_PX, Math.min(MAX_LEAD_PX, speed * LEAD_MS));
       if (!root.classList.contains("intro-done")) return; // the intro owns the colour until it ends
       if (override) return apply(override);
       // Pulled past the top, nothing is under the edge: stay with the first zone.
       let color = zones[0]?.dataset.edge ?? "#ff7f11";
       for (const zone of zones) {
         const box = zone.getBoundingClientRect();
-        if (box.top <= 1 && box.bottom > 1) color = zone.dataset.edge!; // nested zones come later and win
+        if (box.top <= probe && box.bottom > probe) color = zone.dataset.edge!; // nested zones come later and win
       }
       apply(color);
     };
     const queue = () => {
-      if (!frame) frame = requestAnimationFrame(update);
+      if (!frame) frame = requestAnimationFrame(() => update());
+      // Once scrolling stops, settle on exactly what is under the top edge.
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => update(true), 140);
     };
     // A full-screen layer (an opened project) can take over the colour.
     const onOverride = (e: Event) => {
@@ -52,6 +75,7 @@ export default function EdgeColor() {
     window.addEventListener("edge:override", onOverride);
     return () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
       window.removeEventListener("edge:override", onOverride);

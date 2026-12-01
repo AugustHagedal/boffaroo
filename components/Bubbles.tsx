@@ -311,6 +311,9 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
       open.y,
     );
     let covering: boolean | null = null;
+    let tinted: boolean | null = null;
+    let lastRadius = 0;
+    let lastT = 0;
     let watch = 0;
     const track = () => {
       const el = sheet.current;
@@ -323,10 +326,23 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
           m?.[2] === "vmax"
             ? (size * Math.max(window.innerWidth, window.innerHeight)) / 100
             : size;
-        const now = radius >= reach;
+        // Lead the bar by a few frames, as phones fade it rather than snap it.
+        const t = performance.now();
+        const growth = lastT ? (radius - lastRadius) / (t - lastT) : 0;
+        lastRadius = radius;
+        lastT = t;
+        const now = radius + growth * 80 >= reach;
+        const real = radius >= reach;
         if (now !== covering) {
           covering = now;
           setEdge(now ? colour : null);
+        }
+        // The fixed layer itself stays see-through until it really covers
+        // the top: Safari can take the bar colour from a fixed layer's
+        // background, and would otherwise switch as the sheet starts to open.
+        if (real !== tinted) {
+          tinted = real;
+          el.style.backgroundColor = real ? colour : "";
         }
       }
       watch = requestAnimationFrame(track);
@@ -456,22 +472,24 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
             >
               ×
             </button>
-            <div className="sheet-body">
-              <div className="sheet-text">
-                <Icon project={current} />
-                <h3>{current.name}</h3>
-                <p className="kind">
-                  {current.kind} · {current.platform}
-                </p>
-                <p>{current.blurb}</p>
-                <span className="chip">Placeholder</span>
-              </div>
-              <div className="mock">
-                <div className="phone">
-                  <i />
-                  <i />
-                  <i />
-                  <b />
+            <div className="sheet-scroll">
+              <div className="sheet-body">
+                <div className="sheet-text">
+                  <Icon project={current} />
+                  <h3>{current.name}</h3>
+                  <p className="kind">
+                    {current.kind} · {current.platform}
+                  </p>
+                  <p>{current.blurb}</p>
+                  <span className="chip">Placeholder</span>
+                </div>
+                <div className="mock">
+                  <div className="phone">
+                    <i />
+                    <i />
+                    <i />
+                    <b />
+                  </div>
                 </div>
               </div>
             </div>
