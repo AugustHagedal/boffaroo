@@ -354,7 +354,6 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
               </div>
             ))}
           </div>
-          <p className="field-hint">Drag them, fling them, or tap one open.</p>
         </>
       ) : (
         <div className="rows">
