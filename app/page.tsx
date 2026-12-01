@@ -1,69 +1,168 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import ContactForm from "@/components/ContactForm";
+import Nav from "@/components/Nav";
+import Reveal from "@/components/Reveal";
+import { ideaShare, marquee, projects, site, steps } from "@/lib/content";
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <>
+      <div id="intro" aria-hidden="true">
+        <div className="ball-shadow" />
+        <div className="ball">
+          <div className="skin" />
+        </div>
+      </div>
+
+      <Nav />
+
+      <header className="hero" id="top">
+        <h1 className="wordmark" aria-label={site.name}>
+          {site.name.split("").map((letter, i) => (
+            <span key={i} aria-hidden="true" className={i === 1 ? "fruit" : undefined} style={{ "--i": i } as React.CSSProperties}>
+              {letter}
+            </span>
+          ))}
+        </h1>
+      </header>
+
+      <div className="marquee" aria-hidden="true">
+        <div className="track">
+          {[0, 1].map((copy) => (
+            <div className="run" key={copy}>
+              {marquee.map((item) => (
+                <span key={item}>{item}</span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <main>
+        <section className="statement wrap">
+          <p data-reveal>
+            We&rsquo;re a developer house. We build apps people{" "}
+            <em>actually want to open</em>, for anyone with a project and anyone
+            with an idea worth building.
           </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        </section>
+
+        <section className="work wrap" id="work">
+          <h2 data-reveal>
+            Things we&rsquo;ve <em>made.</em>
+          </h2>
+          <div className="grid">
+            {projects.map((p, i) => (
+              <article
+                className={`project ${p.tone}`}
+                key={p.name}
+                data-reveal
+                style={{ "--rd": `${(i % 2) * 90}ms` } as React.CSSProperties}
+              >
+                <div className="shot">
+                  <span className="chip">Placeholder</span>
+                  <div className="phone">
+                    <i />
+                    <i />
+                    <i />
+                    <b />
+                  </div>
+                </div>
+                <div className="meta">
+                  <h3>{p.name}</h3>
+                  <span>
+                    {p.kind} · {p.platform}
+                  </span>
+                </div>
+                <p>{p.blurb}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="ways wrap" id="ways">
+          <h2 data-reveal>
+            Two ways <em>in.</em>
+          </h2>
+          <div className="cards">
+            <a className="card dark" href="#project" data-reveal>
+              <small>Got a project?</small>
+              <h3>Let&rsquo;s talk.</h3>
+              <p>
+                Tell us what you need and we&rsquo;ll work out
+                the scope, the timeline and the cost together.
+              </p>
+              <span className="go">Start a conversation</span>
+            </a>
+            <a
+              className="card orange"
+              href="#idea"
+              data-reveal
+              style={{ "--rd": "90ms" } as React.CSSProperties}
+            >
+              <small>Got an idea?</small>
+              <h3>Pitch it. Own a slice.</h3>
+              <p>
+                Send us the app you wish existed. If we build it, you keep{" "}
+                {ideaShare} of what it becomes.
+              </p>
+              <span className="go">Pitch your idea</span>
+            </a>
+          </div>
+        </section>
+
+        <section className="how wrap" id="how">
+          <h2 data-reveal>
+            How it <em>goes.</em>
+          </h2>
+          <ol className="steps">
+            {steps.map((s, i) => (
+              <li
+                key={s.title}
+                data-reveal
+                style={{ "--rd": `${i * 80}ms` } as React.CSSProperties}
+              >
+                <span className="num">{i + 1}</span>
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="contact" id="contact">
+          <div className="wrap split">
+            <div data-reveal>
+              <h2>Say hi.</h2>
+              <p>
+                A project that needs building, or an idea that deserves to
+                exist. Either way, it starts with a message.
+              </p>
+            </div>
+            <div className="formcol">
+              {/* Link targets for "Let's talk" and "Pitch an idea". */}
+              <span id="project" className="anchor" />
+              <span id="idea" className="anchor" />
+              <div data-reveal style={{ "--rd": "90ms" } as React.CSSProperties}>
+                <ContactForm email={site.email} ideaShare={ideaShare} />
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
-    </div>
+
+      <footer>
+        <a className="big" href="#top" aria-label="Back to top">
+          {site.name}
+        </a>
+        <div className="row">
+          <a href={`mailto:${site.email}`}>{site.email}</a>
+          <span>
+            © 2026 {site.name}
+          </span>
+        </div>
+      </footer>
+
+      <Reveal />
+    </>
   );
 }
