@@ -513,14 +513,15 @@ html.js .field:not(.live) .bubble button { scale: 0; }
 .toggle {
   position: relative;
   display: grid; grid-template-columns: 1fr 1fr;
-  padding: 4px;
+  padding: 0;
   border: 2px solid var(--ink);
   border-radius: 999px;
+  overflow: hidden;
 }
 .toggle::before {
   content: ""; position: absolute;
-  top: 4px; bottom: 4px; left: 4px;
-  width: calc(50% - 4px);
+  top: 0; bottom: 0; left: 0;
+  width: 50%;
   border-radius: 999px;
   background: var(--ink);
   transition: transform .45s var(--pop);
