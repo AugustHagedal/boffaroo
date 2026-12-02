@@ -361,8 +361,7 @@ img.tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none
 .bubble img.tile, .bubble .name { pointer-events: none; }
 /* Headliners carry their name; the rest show it as a label on hover. */
 .bubble .name { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
-.bubble.featured .name { font-size: max(.56em, .66rem); line-height: 1.05; max-width: 7em; text-wrap: balance; }
-.bubble.featured .tile { width: 1.85em; height: 1.85em; } /* a little smaller, to leave the name room */
+.bubble.featured .name { font-size: .42em; line-height: 1.1; max-width: 9em; text-wrap: balance; }
 .bubble:not(.featured) .name {
   position: absolute; top: calc(100% + .35rem); left: 50%;
   padding: .3em .75em;
