@@ -361,7 +361,8 @@ img.tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none
 .bubble img.tile, .bubble .name { pointer-events: none; }
 /* Headliners carry their name; the rest show it as a label on hover. */
 .bubble .name { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
-.bubble.featured .name { font-size: .42em; line-height: 1.1; max-width: 9em; text-wrap: balance; }
+.bubble.featured .name { font-size: max(.56em, .66rem); line-height: 1.05; max-width: 7em; text-wrap: balance; }
+.bubble.featured .tile { width: 1.85em; height: 1.85em; } /* a little smaller, to leave the name room */
 .bubble:not(.featured) .name {
   position: absolute; top: calc(100% + .35rem); left: 50%;
   padding: .3em .75em;
@@ -392,6 +393,36 @@ img.tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none
 .prow-text { display: flex; flex-direction: column; gap: .1rem; }
 .prow-text strong { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
 .prow-text span { font-size: .9rem; font-weight: 600; opacity: .65; }
+
+/* Phones get an A to Z strip down the side of the list, like a contacts app:
+   press or slide along it to jump through the projects. It is pinned to the
+   middle of the screen for as long as the list is on it. */
+.abc { display: none; }
+@media (max-width: 720px) {
+  .listing { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .3rem; margin-right: -.9rem; }
+  .abc {
+    --h: min(27rem, 72svh);
+    position: sticky; top: calc((100svh - var(--h)) / 2); align-self: start;
+    display: grid; grid-template-rows: repeat(26, 1fr);
+    width: 1.6rem; height: var(--h);
+    font-family: var(--display); font-weight: 700; font-size: .62rem; line-height: 1;
+    touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  .abc span { display: grid; place-items: center; justify-self: center; aspect-ratio: 1; height: 100%; border-radius: 50%; }
+  .abc .off { opacity: .3; }
+  .abc .on { background: var(--ink); color: var(--cream); }
+  .abc b { /* the letter under the finger, big enough to see past a thumb */
+    position: absolute; right: calc(100% + .7rem);
+    top: calc((var(--k) + .5) * var(--h) / 26);
+    display: grid; place-items: center;
+    width: 3.4rem; height: 3.4rem;
+    border: 2px solid var(--ink); border-radius: 50%;
+    background: var(--mandarin); color: var(--ink);
+    font-size: 1.5rem;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+}
 
 /* Opening a project: a burst of dots, then its colour swallows the screen. */
 .burst { position: fixed; left: var(--x); top: var(--y); z-index: 61; pointer-events: none; }

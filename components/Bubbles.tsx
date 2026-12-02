@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Project } from "@/lib/content";
 
 type Body = {
@@ -35,6 +35,12 @@ const TONE_HEX: Record<Project["tone"], string> = {
 const setEdge = (color: string | null) =>
   window.dispatchEvent(new CustomEvent("edge:override", { detail: color }));
 
+// The list is alphabetical, by the name without the "Project" in front.
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+const plain = (p: Project) => p.name.replace(/^Project\s+/i, "");
+const initial = (p: Project) => plain(p).charAt(0).toUpperCase();
+const ROW_TOP = 72; // where a row lands when jumped to: clear of the menu button
+
 const FEATURED_SCALE = 1.3; // headliners are a little bigger, nothing louder
 const css = (vars: Record<string, string | number>) =>
   vars as React.CSSProperties;
@@ -45,7 +51,7 @@ function Icon({ project }: { project: Project }) {
     return <img className="tile" src={project.icon} alt="" draggable={false} />;
   }
   // Placeholder icon: the first letter of the project's name.
-  const letter = project.name.replace(/^Project\s+/i, "").charAt(0);
+  const letter = plain(project).charAt(0);
   return (
     <span className="tile" aria-hidden="true">
       {letter}
@@ -65,6 +71,64 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
   const [view, setView] = useState<"bubbles" | "list">("bubbles");
   const [open, setOpen] = useState<Open | null>(null);
   const [shown, setShown] = useState(false);
+  const rows = useRef<HTMLDivElement>(null);
+  const scrub = useRef<{ y: number; at: number; h: number; k: number } | null>(
+    null,
+  );
+  const [letter, setLetter] = useState<number | null>(null);
+
+  // The list view, A to Z. Each entry keeps its place in `projects`.
+  const listed = useMemo(
+    () =>
+      projects
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => plain(a.p).localeCompare(plain(b.p))),
+    [projects],
+  );
+  const used = useMemo(() => new Set(projects.map(initial)), [projects]);
+
+  // The A to Z strip beside the list on phones. Press or slide along it and
+  // the page jumps to the first project at that letter, or the next one after.
+  const jump = (bar: HTMLElement, k: number) => {
+    const list = rows.current;
+    if (!list) return;
+    const n = listed.findIndex(({ p }) => initial(p) >= LETTERS[k]);
+    const row = list.children[n < 0 ? listed.length - 1 : n];
+    const y = window.scrollY;
+    const box = list.getBoundingClientRect();
+    // Stay where the strip is pinned, so it does not slide out from under
+    // the finger at either end of the list.
+    const pin = parseFloat(getComputedStyle(bar).top) || 0;
+    const min = box.top + y - pin;
+    const max = box.bottom + y - pin - bar.offsetHeight;
+    const wanted = row.getBoundingClientRect().top + y - ROW_TOP;
+    window.scrollTo(0, Math.max(min, Math.min(max, wanted)));
+    setLetter(k);
+  };
+  const scrubTo = (e: React.PointerEvent<HTMLElement>) => {
+    const s = scrub.current;
+    if (!s) return;
+    // Measured from where the finger went down, as the strip itself may
+    // move on the first jump.
+    const k = Math.max(
+      0,
+      Math.min(25, Math.floor(s.at + (e.clientY - s.y) / s.h)),
+    );
+    if (k === s.k) return;
+    s.k = k;
+    jump(e.currentTarget, k);
+  };
+  const scrubStart = (e: React.PointerEvent<HTMLElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    const h = box.height / LETTERS.length;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    scrub.current = { y: e.clientY, at: (e.clientY - box.top) / h, h, k: -1 };
+    scrubTo(e);
+  };
+  const scrubEnd = () => {
+    scrub.current = null;
+    setLetter(null);
+  };
 
   // Physics: a soft pull to the middle, a slow wander, and bubbles that
   // shoulder each other and step aside for the cursor. Any bubble can be
@@ -416,25 +480,50 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
           </div>
         </>
       ) : (
-        <div className="rows">
-          {projects.map((p, i) => (
-            <button
-              className={`prow t-${p.tone}`}
-              type="button"
-              key={p.name}
-              onClick={(e) => openProject(i, e)}
-            >
-              <span className="dot-icon">
-                <Icon project={p} />
-              </span>
-              <span className="prow-text">
-                <strong>{p.name}</strong>
-                <span>
-                  {p.kind} · {p.platform}
+        <div className="listing">
+          <div className="rows" ref={rows}>
+            {listed.map(({ p, i }) => (
+              <button
+                className={`prow t-${p.tone}`}
+                type="button"
+                key={p.name}
+                onClick={(e) => openProject(i, e)}
+              >
+                <span className="dot-icon">
+                  <Icon project={p} />
                 </span>
+                <span className="prow-text">
+                  <strong>{p.name}</strong>
+                  <span>
+                    {p.kind} · {p.platform}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+          {/* A shortcut for thumbs; the rows are all reachable without it. */}
+          <div
+            className="abc"
+            aria-hidden="true"
+            onPointerDown={scrubStart}
+            onPointerMove={scrubTo}
+            onPointerUp={scrubEnd}
+            onPointerCancel={scrubEnd}
+          >
+            {LETTERS.map((l, k) => (
+              <span
+                key={l}
+                className={
+                  k === letter ? "on" : used.has(l) ? undefined : "off"
+                }
+              >
+                {l}
               </span>
-            </button>
-          ))}
+            ))}
+            {letter !== null && (
+              <b style={css({ "--k": letter })}>{LETTERS[letter]}</b>
+            )}
+          </div>
         </div>
       )}
 
