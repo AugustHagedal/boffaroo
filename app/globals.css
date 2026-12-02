@@ -375,6 +375,7 @@ html.js .field:not(.live) .bubble button { scale: 0; }
 /* A real icon is a picture, and browsers let pictures be dragged off the page
    (and long-pressed on phones). Inside a bubble it must be inert, so the
    grab lands on the bubble instead. */
+img.tile { background: none; } /* the tile colour is for letter icons; behind a picture it shows as a dark rim */
 img.tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .bubble img.tile, .bubble .name { pointer-events: none; }
 /* Headliners carry their name; the rest show it as a label on hover. */
