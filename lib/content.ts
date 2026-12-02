@@ -62,6 +62,17 @@ const real: Project[] = [
     url: "https://juggler-download.vercel.app",
     featured: true,
   },
+  {
+    name: "Hjorths smykker",
+    kind: "Jewelry showcase",
+    platform: "Web",
+    blurb:
+      "A showcase site for handmade jewelry, in Danish and English. The maker adds her own pieces, photos and text in an admin built just for her.",
+    tone: "peach",
+    icon: "/icons/hjorthsmykker.svg",
+    shot: "/work/hjorthsmykker.jpg",
+    url: "https://hjorthsmykker.dk",
+  },
 ];
 
 // How many bubbles the work section shows in total.
