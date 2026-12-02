@@ -3,8 +3,11 @@ import { site } from "@/lib/content";
 
 // The card shown when the link is pasted into a chat or a post: the top of
 // the site, orange with the wordmark, and a few project bubbles drifting in.
-export const alt = `${site.name}, we build apps`;
-export const size = { width: 1200, height: 630 };
+export const alt = site.name;
+// Drawn at twice the usual 1200 by 630 so it stays sharp on high-density
+// screens; S scales every measurement below.
+const S = 2;
+export const size = { width: 1200 * S, height: 630 * S };
 export const contentType = "image/png";
 
 const MANDARIN = "#ff7f11";
@@ -12,8 +15,6 @@ const CREAM = "#fff4e2";
 const INK = "#1b1410";
 const PEACH = "#ffd2a6";
 const LEAF = "#2f7d3b";
-
-const TAGLINE = "We build apps.";
 
 // The site's display font, fetched from Google Fonts. Asking for only the
 // letters used keeps it small; with no browser user agent it answers with
@@ -42,10 +43,7 @@ const bubbles: [number, number, number, string][] = [
 ];
 
 export default async function Image() {
-  const [heavy, bold] = await Promise.all([
-    unbounded(900, site.name),
-    unbounded(700, TAGLINE),
-  ]);
+  const heavy = await unbounded(900, site.name);
   const letters = site.name.split("");
   return new ImageResponse(
     (
@@ -66,10 +64,10 @@ export default async function Image() {
             key={i}
             style={{
               position: "absolute",
-              left,
-              top,
-              width: d,
-              height: d,
+              left: left * S,
+              top: top * S,
+              width: d * S,
+              height: d * S,
               borderRadius: "50%",
               background: colour,
               display: "flex",
@@ -79,10 +77,10 @@ export default async function Image() {
             <div
               style={{
                 position: "absolute",
-                left: d * 0.2,
-                top: d * 0.14,
-                width: d * 0.2,
-                height: d * 0.12,
+                left: d * S * 0.2,
+                top: d * S * 0.14,
+                width: d * S * 0.2,
+                height: d * S * 0.12,
                 borderRadius: "50%",
                 background: "rgba(255, 255, 255, .4)",
                 transform: "rotate(-30deg)",
@@ -96,7 +94,7 @@ export default async function Image() {
             display: "flex",
             fontFamily: "Unbounded",
             fontWeight: 900,
-            fontSize: 176,
+            fontSize: 176 * S,
             lineHeight: 1,
             letterSpacing: "-0.01em",
             color: CREAM,
@@ -112,10 +110,10 @@ export default async function Image() {
                     position: "absolute",
                     left: "50%",
                     top: "58.5%",
-                    width: 88,
-                    height: 70,
-                    marginLeft: -44,
-                    marginTop: -35,
+                    width: 88 * S,
+                    height: 70 * S,
+                    marginLeft: -44 * S,
+                    marginTop: -35 * S,
                     borderRadius: "50%",
                     background: CREAM,
                   }}
@@ -124,9 +122,9 @@ export default async function Image() {
                   style={{
                     position: "absolute",
                     left: "50%",
-                    top: 30,
-                    width: 35,
-                    height: 19,
+                    top: 30 * S,
+                    width: 35 * S,
+                    height: 19 * S,
                     background: LEAF,
                     borderRadius: "0 100% 0 100%",
                     transform: "rotate(-18deg)",
@@ -141,30 +139,12 @@ export default async function Image() {
             ),
           )}
         </div>
-
-        <div
-          style={{
-            display: "flex",
-            marginTop: 36,
-            padding: "18px 40px",
-            borderRadius: 999,
-            background: INK,
-            color: CREAM,
-            fontFamily: "Unbounded",
-            fontWeight: 700,
-            fontSize: 40,
-            letterSpacing: "-0.02em",
-          }}
-        >
-          {TAGLINE}
-        </div>
       </div>
     ),
     {
       ...size,
       fonts: [
         { name: "Unbounded", data: heavy, weight: 900, style: "normal" },
-        { name: "Unbounded", data: bold, weight: 700, style: "normal" },
       ],
     },
   );

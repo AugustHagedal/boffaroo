@@ -16,7 +16,7 @@ const body = Instrument_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "boffaroo, we build apps",
+  title: "boffaroo",
   description: site.description,
 };
 
