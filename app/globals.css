@@ -537,6 +537,7 @@ img.tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none
   transition: transform .45s var(--pop), background .2s;
 }
 .steps li:hover .num { transform: translateY(-6px) rotate(-10deg) scale(1.08); background: var(--mandarin-deep); }
+.steps li:nth-child(3):hover .num { transform: translateY(-6px) rotate(10deg) scale(1.08); } /* step 3 tips the other way */
 .steps h3 { font-size: 1.25rem; margin-bottom: .5rem; }
 .steps p { line-height: 1.5; }
 
