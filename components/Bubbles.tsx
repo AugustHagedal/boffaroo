@@ -42,6 +42,9 @@ const initial = (p: Project) => plain(p).charAt(0).toUpperCase();
 const ROW_TOP = 72; // where a row lands when jumped to: clear of the menu button
 
 const FEATURED_SCALE = 1.3; // headliners are a little bigger, nothing louder
+// The bubbles are sized for this much: 18 of them, six headliners. Past
+// that, they shrink to share the field.
+const FULL_FIELD = 12 + 6 * FEATURED_SCALE ** 2;
 const css = (vars: Record<string, string | number>) =>
   vars as React.CSSProperties;
 
@@ -215,7 +218,12 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
       W = el.clientWidth;
       H = el.clientHeight;
       const scale = projects.map((p) => (p.featured ? FEATURED_SCALE : 1));
-      const total = scale.reduce((sum, k) => sum + k * k, 0);
+      // Sized as though the field were full (FULL_FIELD), so a handful of
+      // projects keep their size instead of swelling to fill the space.
+      const total = Math.max(
+        FULL_FIELD,
+        scale.reduce((sum, k) => sum + k * k, 0),
+      );
       const base = Math.min(
         H * 0.19,
         Math.sqrt((0.5 * W * H) / (Math.PI * total)),
@@ -570,9 +578,6 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
                     {current.kind} · {current.platform}
                   </p>
                   <p>{current.blurb}</p>
-                  {current.placeholder && (
-                    <span className="chip">Placeholder</span>
-                  )}
                   {current.url && (
                     <a
                       className="visit"

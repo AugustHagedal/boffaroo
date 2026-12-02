@@ -502,13 +502,6 @@ img.tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none
 .sheet-text h3 { font-size: clamp(2.2rem, 6vw, 4.5rem); font-weight: 900; }
 .sheet-text .kind { font-weight: 600; opacity: .7; }
 .sheet-text p { font-size: 1.15rem; line-height: 1.5; max-width: 40ch; }
-.chip {
-  padding: .3em .8em;
-  border-radius: 999px;
-  background: var(--cream); color: var(--ink);
-  border: 2px solid var(--ink);
-  font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
-}
 .sheet .visit {
   display: inline-flex; align-items: center; gap: .5em;
   margin-top: .5rem;

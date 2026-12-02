@@ -1,5 +1,4 @@
-// Everything on the page that is placeholder copy lives here.
-// Swap these for the real thing and the page updates.
+// The page's copy and projects live here; change them and the page updates.
 
 export const site = {
   name: "boffaroo",
@@ -32,11 +31,9 @@ export type Project = {
   url?: string;
   /** Path to a preview image shown when the project is opened, e.g. "/work/songle.png". */
   shot?: string;
-  /** True for the stand-in entries; they get a "Placeholder" label. */
-  placeholder?: boolean;
 };
 
-// Real projects. Add new ones here; each one pushes a placeholder off the end.
+// The work section. Add new projects here.
 const real: Project[] = [
   {
     name: "Songle",
@@ -75,50 +72,7 @@ const real: Project[] = [
   },
 ];
 
-// How many bubbles the work section shows in total.
-const TOTAL = 18;
-
-// PLACEHOLDER projects: codenames until real work goes in.
-// Each row is [codename, kind of app, platform]; replace with real projects.
-const placeholders: [string, string, string][] = [
-  ["Mango", "Marketplace", "iOS & Android"],
-  ["Kiwi", "Booking", "Web app"],
-  ["Plum", "Community", "iOS"],
-  ["Fig", "Internal tool", "Web & desktop"],
-  ["Lime", "Fitness", "iOS & Android"],
-  ["Peach", "Food ordering", "Web app"],
-  ["Cherry", "Events", "iOS"],
-  ["Melon", "Finance", "Web app"],
-  ["Guava", "Education", "iOS & Android"],
-  ["Papaya", "Travel", "iOS"],
-  ["Lychee", "Health", "Android"],
-  ["Apricot", "Logistics", "Web & desktop"],
-  ["Pomelo", "Music", "iOS & Android"],
-  ["Quince", "Real estate", "Web app"],
-  ["Yuzu", "Productivity", "Desktop"],
-  ["Nectarine", "Retail", "iOS & Android"],
-  ["Coconut", "Game", "iOS"],
-  ["Date", "Dashboard", "Web app"],
-];
-
-const tones: Project["tone"][] = ["peach", "ink", "leaf", "mandarin", "cream"];
-// PLACEHOLDER: which projects are the headliners.
-const headliners = ["Mango", "Plum", "Peach", "Guava"];
-
-const standIns: Project[] = placeholders.map(([name, kind, platform], i) => ({
-  name: `Project ${name}`,
-  kind,
-  platform,
-  blurb: `A placeholder for a ${kind.toLowerCase()} app, with a line on what it did.`,
-  tone: tones[i % tones.length],
-  featured: headliners.includes(name),
-  placeholder: true,
-}));
-
-export const projects: Project[] = [
-  ...real,
-  ...standIns.slice(0, Math.max(0, TOTAL - real.length)),
-];
+export const projects: Project[] = real;
 
 export const steps = [
   {
