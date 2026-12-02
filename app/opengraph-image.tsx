@@ -15,10 +15,12 @@ const LEAF = "#2f7d3b";
 
 const TAGLINE = "We build apps.";
 
-// The site's display font, fetched once at build time. Asking Google Fonts
-// for only the letters used keeps it small; with no browser user agent it
-// answers with TrueType, which is what the image renderer can read.
+// The site's display font, fetched from Google Fonts. Asking for only the
+// letters used keeps it small; with no browser user agent it answers with
+// TrueType, which is what the image renderer can read. Cached, so the build
+// can prerender the image: an uncached fetch here stalls the whole build.
 async function unbounded(weight: number, text: string) {
+  "use cache";
   const css = await fetch(
     `https://fonts.googleapis.com/css2?family=Unbounded:wght@${weight}&text=${encodeURIComponent(text)}`,
   ).then((r) => r.text());
@@ -26,11 +28,6 @@ async function unbounded(weight: number, text: string) {
   if (!src) throw new Error(`No Unbounded ${weight} font in: ${css}`);
   return fetch(src[1]).then((r) => r.arrayBuffer());
 }
-
-const [heavy, bold] = await Promise.all([
-  unbounded(900, site.name),
-  unbounded(700, TAGLINE),
-]);
 
 // Bubbles around the edges, partly off the card: [left, top, diameter, colour].
 const bubbles: [number, number, number, string][] = [
@@ -44,7 +41,11 @@ const bubbles: [number, number, number, string][] = [
   [190, 560, 110, PEACH],
 ];
 
-export default function Image() {
+export default async function Image() {
+  const [heavy, bold] = await Promise.all([
+    unbounded(900, site.name),
+    unbounded(700, TAGLINE),
+  ]);
   const letters = site.name.split("");
   return new ImageResponse(
     (
