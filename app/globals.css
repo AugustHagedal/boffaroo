@@ -72,7 +72,9 @@ html.js [data-reveal] {
   transition: opacity .5s ease, translate .8s var(--pop), scale .8s var(--pop);
   transition-delay: var(--rd, 0ms);
 }
-html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
+/* Held back until the intro is done, so what is on screen after a reload
+   mid-page comes in as the orange opens rather than unseen beneath it. */
+html.js.intro-done [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
 
 /* ---------- intro: a mandarin drops in, bounces, then swallows the page ---------- */
 #intro {
@@ -83,6 +85,22 @@ html.js [data-reveal].in { opacity: 1; translate: 0 0; scale: 1; }
   animation: gone 0s linear var(--d) forwards;
 }
 @keyframes gone { to { visibility: hidden; } }
+/* Reloaded partway down the page, the orange has cream content behind it, so
+   instead of vanishing in one frame it opens from the middle, the swell
+   carrying on as a growing hole. The boot script in app/layout.tsx sets
+   .intro-away. */
+@property --hole { syntax: "<length>"; inherits: false; initial-value: 0px; }
+html.intro-away #intro {
+  pointer-events: none;
+  --mask: radial-gradient(circle at 50% 50%, transparent var(--hole), #000 calc(var(--hole) + .5px));
+  -webkit-mask-image: var(--mask);
+  mask-image: var(--mask);
+  animation: iris .75s cubic-bezier(.6, 0, .2, 1) forwards;
+}
+@keyframes iris {
+  from { --hole: 0px; }
+  to { --hole: calc(hypot(50vw, 50vh) + 2px); visibility: hidden; } /* just past the corners */
+}
 .ball, .ball-shadow { grid-area: 1 / 1; }
 .ball { width: 8vmax; height: 8vmax; animation: drop var(--d) linear both; }
 .skin {

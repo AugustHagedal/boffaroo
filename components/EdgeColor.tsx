@@ -74,12 +74,16 @@ export default function EdgeColor() {
     queue();
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
+    // After a reload partway down, the intro opens onto the page instead of
+    // onto the orange hero, so the bar has to follow it there.
+    window.addEventListener("intro:away", queue);
     window.addEventListener("edge:override", onOverride);
     return () => {
       cancelAnimationFrame(frame);
       window.clearTimeout(settle);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
+      window.removeEventListener("intro:away", queue);
       window.removeEventListener("edge:override", onOverride);
     };
   }, []);
