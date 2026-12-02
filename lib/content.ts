@@ -50,6 +50,18 @@ const real: Project[] = [
     url: "https://songle.dev",
     featured: true,
   },
+  {
+    name: "Juggler",
+    kind: "Git client",
+    platform: "macOS",
+    blurb:
+      "A free Git client for Mac. Browse branches and commit history, review diffs, and work with GitHub repositories.",
+    tone: "ink",
+    icon: "/icons/juggler.png",
+    shot: "/work/juggler.jpg",
+    url: "https://juggler-download.vercel.app",
+    featured: true,
+  },
 ];
 
 // How many bubbles the work section shows in total.
