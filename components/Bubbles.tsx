@@ -481,16 +481,37 @@ export default function Bubbles({ projects }: { projects: Project[] }) {
                     {current.kind} · {current.platform}
                   </p>
                   <p>{current.blurb}</p>
-                  <span className="chip">Placeholder</span>
+                  {current.placeholder && (
+                    <span className="chip">Placeholder</span>
+                  )}
+                  {current.url && (
+                    <a
+                      className="visit"
+                      href={current.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Visit {current.url.replace(/^https?:\/\//, "")}
+                    </a>
+                  )}
                 </div>
-                <div className="mock">
-                  <div className="phone">
-                    <i />
-                    <i />
-                    <i />
-                    <b />
+                {current.shot ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    className="shot"
+                    src={current.shot}
+                    alt={`${current.name} preview`}
+                  />
+                ) : (
+                  <div className="mock">
+                    <div className="phone">
+                      <i />
+                      <i />
+                      <i />
+                      <b />
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>

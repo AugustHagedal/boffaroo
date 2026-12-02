@@ -28,7 +28,32 @@ export type Project = {
   icon?: string;
   /** Headline projects get a slightly bigger bubble. */
   featured?: boolean;
+  /** Where the live app is, e.g. "https://songle.dev". Shown as a link when the project is opened. */
+  url?: string;
+  /** Path to a preview image shown when the project is opened, e.g. "/work/songle.png". */
+  shot?: string;
+  /** True for the stand-in entries; they get a "Placeholder" label. */
+  placeholder?: boolean;
 };
+
+// Real projects. Add new ones here; each one pushes a placeholder off the end.
+const real: Project[] = [
+  {
+    name: "Songle",
+    kind: "Music game",
+    platform: "Web",
+    blurb:
+      "A daily song guessing game. Hear 0.1 seconds of a hit and name it. One daily song for everyone, unlimited rounds, artist and decade quizzes, and duels with friends.",
+    tone: "ink",
+    icon: "/icons/songle.png",
+    shot: "/work/songle.png",
+    url: "https://songle.dev",
+    featured: true,
+  },
+];
+
+// How many bubbles the work section shows in total.
+const TOTAL = 18;
 
 // PLACEHOLDER projects: codenames until real work goes in.
 // Each row is [codename, kind of app, platform]; replace with real projects.
@@ -55,16 +80,22 @@ const placeholders: [string, string, string][] = [
 
 const tones: Project["tone"][] = ["peach", "ink", "leaf", "mandarin", "cream"];
 // PLACEHOLDER: which projects are the headliners.
-const headliners = ["Mango", "Plum", "Peach", "Guava", "Yuzu"];
+const headliners = ["Mango", "Plum", "Peach", "Guava"];
 
-export const projects: Project[] = placeholders.map(([name, kind, platform], i) => ({
+const standIns: Project[] = placeholders.map(([name, kind, platform], i) => ({
   name: `Project ${name}`,
   kind,
   platform,
   blurb: `A placeholder for a ${kind.toLowerCase()} app, with a line on what it did.`,
   tone: tones[i % tones.length],
   featured: headliners.includes(name),
+  placeholder: true,
 }));
+
+export const projects: Project[] = [
+  ...real,
+  ...standIns.slice(0, Math.max(0, TOTAL - real.length)),
+];
 
 export const steps = [
   {

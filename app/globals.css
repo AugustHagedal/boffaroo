@@ -455,6 +455,19 @@ html.js .field:not(.live) .bubble button { scale: 0; }
   border: 2px solid var(--ink);
   font-size: .75rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
 }
+.sheet .visit {
+  display: inline-flex; align-items: center; gap: .5em;
+  margin-top: .5rem;
+  padding: .85em 1.5em;
+  border-radius: 999px;
+  background: var(--fg); color: var(--bg);
+  font-weight: 600;
+  transition: transform .3s var(--pop);
+}
+.sheet .visit::after { content: "\2197"; }
+.sheet .visit:hover { transform: translateY(-3px) rotate(-1.5deg); }
+.sheet .shot { width: 100%; height: auto; border-radius: 1.75rem; display: block; }
+.sheet.in .shot { animation: rise .6s var(--pop) backwards; animation-delay: .4s; }
 .sheet.in .sheet-text > *, .sheet.in .mock { animation: rise .6s var(--pop) backwards; animation-delay: .3s; }
 .sheet.in .sheet-text > :nth-child(2) { animation-delay: .36s; }
 .sheet.in .sheet-text > :nth-child(n + 3) { animation-delay: .42s; }
