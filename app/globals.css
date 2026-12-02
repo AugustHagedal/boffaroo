@@ -354,6 +354,11 @@ html.js .field:not(.live) .bubble button { scale: 0; }
   font-family: var(--display); font-weight: 900; line-height: 1;
   object-fit: cover;
 }
+/* A real icon is a picture, and browsers let pictures be dragged off the page
+   (and long-pressed on phones). Inside a bubble it must be inert, so the
+   grab lands on the bubble instead. */
+img.tile { -webkit-user-drag: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bubble img.tile, .bubble .name { pointer-events: none; }
 /* Headliners carry their name; the rest show it as a label on hover. */
 .bubble .name { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; }
 .bubble.featured .name { font-size: .42em; line-height: 1.1; max-width: 9em; text-wrap: balance; }

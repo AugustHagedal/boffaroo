@@ -42,7 +42,7 @@ const css = (vars: Record<string, string | number>) =>
 function Icon({ project }: { project: Project }) {
   if (project.icon) {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img className="tile" src={project.icon} alt="" />;
+    return <img className="tile" src={project.icon} alt="" draggable={false} />;
   }
   // Placeholder icon: the first letter of the project's name.
   const letter = project.name.replace(/^Project\s+/i, "").charAt(0);
